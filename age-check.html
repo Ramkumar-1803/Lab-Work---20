@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University Admission Age Check</title>
+<style>
+  :root {
+    --bg: #e8ecef;
+    --card: #ffffff;
+    --text: #1f2a33;
+    --sub: #5b6b77;
+    --teal: #2f6f73;
+    --amber: #e0a526;
+    --ok-bg: #e3f4ea;   --ok-text: #1b6b3a;
+    --warn-bg: #fff3d6; --warn-text: #7a5600;
+    --bad-bg: #fde7e4;  --bad-text: #a02e1f;
+    --input-border: #b8c4cc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10171d; --card: #1b252d; --text: #eef2f4; --sub: #9fb0bb;
+      --ok-bg: #173a27;   --ok-text: #9be3b8;
+      --warn-bg: #3d3010; --warn-text: #f3d48a;
+      --bad-bg: #44201b;  --bad-text: #f5b1a8;
+      --input-border: #3a4955;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 28px 24px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.15);
+  }
+
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { margin: 0 0 22px; color: var(--sub); font-size: 14px; line-height: 1.5; }
+
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 18px;
+    padding: 12px 14px;
+    border: 2px solid var(--input-border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+  }
+  input:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; border-color: var(--teal); }
+
+  button {
+    width: 100%;
+    margin-top: 14px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--teal);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.08s;
+  }
+  button:hover { background: #265a5d; }
+  button:active { transform: scale(0.98); }
+  button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+  .result {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+    display: none;
+  }
+  .result strong { display: block; margin-bottom: 2px; font-size: 16px; }
+  .result.show { display: block; }
+  .result.ok   { background: var(--ok-bg);   color: var(--ok-text); }
+  .result.warn { background: var(--warn-bg); color: var(--warn-text); }
+  .result.bad  { background: var(--bad-bg);  color: var(--bad-text); }
+
+  .rules { margin: 20px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--sub); line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <h1>Admission age check</h1>
+  <p class="sub">Enter your age to see if you can apply for university admission.</p>
+
+  <label for="age">Your age (in years)</label>
+  <input type="number" id="age" min="0" max="120" inputmode="numeric" placeholder="e.g. 18">
+
+  <button type="button" id="checkBtn">Check eligibility</button>
+
+  <div class="result" id="result" role="status" aria-live="polite"></div>
+
+  <ul class="rules">
+    <li>Below 17: not eligible yet</li>
+    <li>17 to 30: eligible to apply</li>
+    <li>Above 30: special approval needed</li>
+  </ul>
+</main>
+
+<script>
+  // ---------- Variables ----------
+  const minAge = 17;        // kam se kam age
+  const maxAge = 30;        // normal admission ki max age
+  const ageInput = document.getElementById("age");
+  const checkBtn = document.getElementById("checkBtn");
+  const resultBox = document.getElementById("result");
+
+  // Result dikhane ka function
+  function showResult(type, title, message) {
+    resultBox.className = "result show " + type;   // ok / warn / bad
+    resultBox.innerHTML = "<strong>" + title + "</strong>" + message;
+  }
+
+  // Age check karne ka main function
+  function checkAge() {
+    const value = ageInput.value.trim();
+    const age = Number(value);
+
+    if (value === "") {
+      showResult("warn", "Age missing", "Please enter your age first.");
+    } else if (!Number.isInteger(age) || age < 0 || age > 120) {
+      showResult("warn", "Invalid age", "Enter a whole number between 0 and 120.");
+    } else if (age < minAge) {
+      const wait = minAge - age;
+      showResult("bad", "Not eligible yet",
+        "You must be at least " + minAge + " years old. Please apply again in " +
+        wait + (wait === 1 ? " year." : " years."));
+    } else if (age <= maxAge) {
+      showResult("ok", "You are eligible!",
+        "At " + age + ", you can apply for admission. Keep your marksheets ready.");
+    } else {
+      showResult("warn", "Special approval needed",
+        "Applicants above " + maxAge + " need approval. Please contact the admission office.");
+    }
+  }
+
+  checkBtn.addEventListener("click", checkAge);
+  ageInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkAge(); });
+</script>
+</body>
+</html>
